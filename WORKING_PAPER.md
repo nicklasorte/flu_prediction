@@ -479,7 +479,8 @@ Item 2 is the real question; item 5 is the honest framing.
 ## 7. Obstacles and documented failures
 
 Detailed in OBSTACLES.md. Summarized here because the failure history
-constrains what this project should attempt.
+constrains what this project should attempt. Manufacturing requirements and
+timelines are detailed separately in MANUFACTURING.md.
 
 ### 7.1 Restating the diagnosis
 
@@ -621,6 +622,19 @@ associated with a significant fold increase in HA titer also came with
 altered antigenicity. Section 7.3's L194P is the same phenomenon at the
 passage stage rather than the reassortment stage.
 
+**And this has already cost a season.** Low 2012-13 vaccine effectiveness
+was attributed to mutations in the egg-adapted H3N2 high growth
+reassortant used in production — **not** antigenic drift in circulating
+viruses. That is a documented case where the forecast was fine and the
+manufacturing step caused the failure. A prediction project aimed at the
+clade would not have helped in 2012-13; one aimed at the construct would
+have.
+
+A corollary worth stating: X-179A, the reassortant actually used, had an
+HA titer of 2048 against the parental strain's 64, yet its total protein
+and HA antigen yield was lower than previous seasonal H1N1 vaccine
+viruses. High titer did not mean high yield.
+
 So the manufacturer faces a constrained search: find a construct that is
 simultaneously high-yielding and antigenically faithful, knowing the two
 objectives pull against each other, and discovering failures only after
@@ -636,8 +650,9 @@ Three further features make it algorithm-shaped:
 - **Assay titers are not sufficient.** Infectivity and HA assay titers in
   allantoic fluids are informative but are **not definitive predictors of
   antigen yield after the chemical inactivation and purification used in
-  production**. There is a genuine prediction gap that more measurement at
-  the current stage does not close.
+  production**; reassortants producing high haemagglutination titres in
+  eggs do not always yield high HA protein. There is a genuine prediction
+  gap that more measurement at the current stage does not close.
 - **Molecular signatures already exist to build on.** The PR8-derived M
   gene was invariant across all 23 high-yield reassortants in one analysis,
   and egg-adaptation pathway preference is strain-dependent and governed by
@@ -845,7 +860,22 @@ untested and is listed as the first open item.
 - JAMA Network Open, 2025-2026 US influenza season surveillance study
 - Otto SP, Edgerton SV. Lengthy delays in H5N1 genome submissions to
   GISAID. *Nat Biotechnol* (2025)
-- `nextstrain/seasonal-flu`, `nextstrain/forecasts-flu`, `blab/flu-forecasting`,
+- `nextstrain/seasonal-flu`, `nextstrain/forecasts-flu`, `blab/flu-forecasting`
+- `blab/evofr` (`evofr/models/mlr_nowcast.py`); `survinger` R package
+- WHO TRS 1016 Annex 3, candidate vaccine viruses and reassortment
+- Understanding the implications of delaying seasonal influenza vaccine
+  recommendations: an industry perspective. *Vaccines* 13(9):891 (2025)
+- Fulvini AA, et al. Gene constellation of influenza A virus reassortants
+  with high growth phenotype. *PLoS ONE* 6(6):e20823 (2011)
+- Ramanunninair M, et al. Molecular signature of high yield (growth)
+  influenza A virus reassortants. *PLoS ONE* 8(6):e65955 (2013)
+- Identification of influenza A/PR/8/34 donor viruses imparting high
+  hemagglutinin yields to candidate vaccine viruses in eggs. PMC4465931
+- Skowronski DM, et al. Low 2012-13 influenza vaccine effectiveness
+  associated with mutation in the egg-adapted H3N2 vaccine strain not
+  antigenic drift in circulating viruses. PMC3965421
+- SRID potency reagent timelines: *Front Immunol* 14:1147028 (2023);
+  *npj Vaccines* (2018); PMC10747648,
   `blab/evofr` (`MLRNowcast`), `blab/flu-forecasting-delays`
 - Skowronski DM, et al. 2014-2015 Canadian VE and agent-host factors
   (PMC4901864); CDC updated VE estimates, 2014-2015 season

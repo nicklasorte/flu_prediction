@@ -1,194 +1,341 @@
 # What manufacturers actually need
 
-**Status:** research note, 2026-12-13. Public sources only.
+**Status:** research note, v2, 2026-12-13. Public sources only.
 
-The output of a prediction algorithm is only useful if it is the thing
-manufacturers consume. This note establishes what that is. The answer
-differs by platform, and the difference decides how relevant this project
-is.
+A prediction algorithm is useful only if its output is something a
+manufacturer consumes. This note establishes what that is, in detail, and
+what else has to be true before a dose exists. The answer differs by
+platform, and the difference decides how relevant this project is.
 
 ## Short answer
 
-| Platform | What it needs | Can a predicted sequence supply it? |
+| Platform | Primary input | Can a predicted sequence supply it? |
 |---|---|---|
 | Egg-based | A physical, high-yield candidate vaccine virus | **No** |
 | Cell-based | A physical CVV adapted to the cell line | **No** |
-| Recombinant / mRNA | HA (and NA) sequence | **Largely yes** |
+| Recombinant | HA sequence (cloned into baculovirus) | **Largely yes** |
+| mRNA | HA sequence | **Yes** |
 
-Plus, for every protein-based platform: **strain-specific potency
-reagents**, which are a parallel critical path and have nothing to do with
-prediction.
+Plus, for every platform: **strain-specific potency reagents**, an approved
+**strain change supplement**, and **CBER lot release**. None of these are
+prediction problems, and all three gate the calendar.
 
-## Egg-based and cell-based: they need a virus, not a sequence
+---
 
-### The candidate vaccine virus
+## 1. Egg-based: the dominant platform
 
-Manufacturers do not receive a strain name and start making vaccine. They
+US supply is roughly **82% egg-based**, with 18% cell-based or
+recombinant. The egg process takes **approximately 6 months, allowing
+time for viruses to drift** — which is the lead-time problem stated from
+the manufacturer's side.
+
+### 1.1 The candidate vaccine virus
+
+Manufacturers do not receive a strain name and start producing. They
 receive a **candidate vaccine virus (CVV)** — a physical, characterized,
-high-yielding virus — developed by a WHO Collaborating Centre or Essential
+high-yielding virus — from a WHO Collaborating Centre or Essential
 Regulatory Laboratory.
 
-A CVV is made by **reassortment**: co-inoculating embryonated hens' eggs or
-tissue culture with the WHO-recommended wild-type virus and a backbone
-donor virus with high-growth properties, then selecting progeny that carry
-the HA gene of the recommended virus — normally both HA and NA — together
-with the donor's internal genes. The donor is almost always
-**A/Puerto Rico/8/1934 (PR8)**, whose six internal segments are adapted to
-egg growth. The desired product is the "6:2" reassortant: two segments
-from the vaccine strain, six from PR8.
+A CVV is made by **reassortment**: co-inoculating embryonated hens' eggs
+or tissue culture with the WHO-recommended wild-type virus and a
+high-growth donor, then selecting progeny carrying the HA gene of the
+recommended virus — normally HA and NA both — with the donor's internal
+genes. The donor is conventionally **A/Puerto Rico/8/1934 (PR8)**, whose
+internal segments are egg-adapted. The target product is the "6:2"
+reassortant: two segments from the vaccine strain, six from PR8. Several
+weeks are required for production, validation and antigenic analysis of
+the reassortant.
 
-Several weeks are usually required for the production, validation and
-antigenic analysis of the reassortant. For zoonotic strains, CVV
-development plus shipping to manufacturers runs about **5 weeks**, after
-regulatory changes cut roughly 3 weeks from the previous timeline.
+**CBER is itself a WHO Essential Regulatory Laboratory.** Its activities
+include yearly strain selection, antigenic characterization of circulating
+isolates, **generation of high growth reassortant viruses suitable for
+vaccine production**, reference reagents, and lot release. The same body
+that regulates release also builds the seed and the reagents.
 
-### Yield is not guaranteed
+### 1.2 Yield is the constraint a sequence cannot see
 
-This is the constraint a sequence-based prediction cannot see.
-**Reassortment does not guarantee generation of a CVV with yield sufficient
-to manufacture enough doses** in the time between strain announcement
-(week 1) and vaccine availability (weeks 22 to 26). Reassortants with the
-PR8 backbone do not always grow well enough for efficient manufacture.
+**Reassortment does not guarantee a CVV with yield sufficient to
+manufacture enough doses** between strain announcement (week 1) and
+vaccine availability (weeks 22 to 26). PR8-backbone reassortants do not
+always grow well enough for efficient manufacture.
 
-Yield depends on molecular details that are strain-specific and partly
-unpredictable. Segment 2 from A(H1N1)pdm09 viruses, for example, confers
-temperature-sensitive HA yield that requires complementation by PB2 701D.
-Many studies have used reverse genetics to introduce a vaccine-virus
-segment 2 into CVV mimics specifically to improve yield for pdm09 and
-H3N2.
+Yield and antigenic fidelity actively conflict, and candidates are
+rejected for it:
 
-**Consequence for this project.** An antigenically ideal strain that will
-not grow is not a vaccine. Growability belongs in the objective function,
-or at minimum as a stated downstream filter, not as an afterthought.
+- **NYMC X-179** was a high-yield candidate found on further analysis to
+  carry an HA mutation causing altered antigenicity relative to wild type,
+  and was **rejected as a vaccine virus**. The specific change,
+  **Gly155Glu**, altered antigenicity and was not acceptable for the 2009
+  H1N1pdm vaccine. X-179A and X-181 were antigenically indistinguishable
+  from wild type and were used instead.
+- **High titer does not mean high yield.** X-179A reached an HA titer of
+  2048 against the parental strain's 64, yet its total protein and HA
+  antigen yield was lower than previous seasonal H1N1 vaccine viruses.
+- Infectivity and HA assay titers in allantoic fluids are informative but
+  **not definitive predictors of viral antigen yield after chemical
+  inactivation and purification**. Reassortants producing high
+  haemagglutination titres do not always yield high HA protein.
 
-### Cell-based adds an adaptation step
+That last point is the genuine prediction gap: more measurement at the
+current stage does not close it.
 
-Egg-derived CVVs need an adaptation process to grow in mammalian cells,
-and importing CVVs from Essential Regulatory Laboratories and adapting
-them to a cell platform took weeks in the documented H7N9 case. Cell-based
-manufacture avoids egg-adaptive mutations but does not shorten the
-timeline substantially.
+### 1.3 Molecular signatures exist to build on
 
-## The second critical path: potency reagents
+- The **PR8-derived M gene was invariant in all 23 high-yield
+  reassortants** analyzed in one study, underlining its critical role in
+  the high-yield phenotype. Silent and coding mutations appeared in every
+  other PR8-derived internal gene.
+- No single PR8 internal gene set outperforms across all candidates;
+  backbone-by-antigen matching improves yield and therefore production
+  speed.
+- Egg-adaptation pathway preference is strain-dependent and governed by
+  identifiable epistasis, with **L194P** antigenically disruptive and
+  **G186V** largely benign, and the two mutually incompatible.
 
-Largely absent from the forecasting literature, and a hard constraint on
-how late a strain can be chosen.
+### 1.4 The egg supply chain
 
-Every protein-based influenza vaccine must be potency-tested before
-release. The compendial assay is **single radial immunodiffusion (SRID)**,
-the globally accepted release method since the late 1970s. It requires
-**strain-specific reagents**: a lyophilized reference antigen and a
-strain-specific antiserum.
+- **1 to 2 embryonated chicken eggs per human dose** for inactivated
+  vaccine, with reported ranges of **0.7 to 3 eggs per trivalent dose**
+  depending on yield, and roughly **four eggs per quadrivalent dose**,
+  requiring **more than 100 million eggs** for a US season.
+- Because 1 to 2 eggs are needed per dose, the method requires a **large
+  number of eggs simultaneously or within a short window**, necessitating
+  considerable planning.
+- Eggs must come from **specific pathogen-free (SPF) flocks**, or at least
+  be certified clean, to avoid adventitious agents.
+- SPF flocks are expensive and **can constitute up to 40% of vaccine
+  cost**. They are difficult to keep pathogen-free, as periodic flock
+  disease outbreaks show.
+- **A vaccine lot cannot be released until the SPF supplier verifies that
+  the parental chickens were free of disease.** The flock is on the
+  critical path for release, not just for supply.
+- WHO guidance notes that adventitious agents can be introduced from any
+  egg source, and recommends closed-layer flocks under continuous
+  monitoring.
 
-The timings are the problem:
+### 1.5 The production process, step by step
 
-- Strain-specific SRID reagents **take 3 to 4 months to produce**.
-- Antibody production alone represents a **6 to 8 week delay** in
-  immunoassay availability, and therefore in vaccine availability.
+Representative of split inactivated vaccine:
+
+1. **Inoculation.** 9 to 11 day embryonated eggs inoculated via the
+   allantoic route, often with automated inoculators.
+2. **Incubation.** Roughly 48 to 72 hours at 33 to 37 °C, strain-dependent.
+3. **Chill and harvest.** Allantoic fluid harvested from chilled eggs —
+   about **8 to 10 mL of crude allantoic fluid per egg**.
+4. **Clarification.** Moderate-speed centrifugation, roughly 4,000 to
+   14,000 g.
+5. **Concentration and purification.** Sucrose gradient zonal
+   ultracentrifugation is the main purification operation; selected
+   fractions are pooled as the premium material.
+6. **Splitting.** Viral particles disrupted with detergent (Triton X-100)
+   or diethyl ether.
+7. **Inactivation.** Formaldehyde in phosphate buffer, or
+   beta-propiolactone / binary ethyleneimine.
+8. **Filtration and formulation.** Diluted to the final specification.
+9. **Fill and finish.**
+
+**The formulation specification is the reason yield is a hard
+constraint:** each human dose contains **15 µg of HA per strain per
+0.5 mL, as determined by SRID**. A quadrivalent dose is 60 µg total.
+Recombinant Flublok instead contains **45 µg of each HA**, three times the
+inactivated content.
+
+Because the dose is defined in micrograms of HA, HA yield translates
+directly into dose count. A low-yielding CVV is not a slower vaccine; it is
+fewer doses.
+
+---
+
+## 2. The potency reagent critical path
+
+Largely absent from the forecasting literature, and a hard limit on how
+late a strain can be chosen.
+
+Every protein-based influenza vaccine is potency-tested before release
+using **single radial immunodiffusion (SRID)**, the globally accepted
+release method since the late 1970s. SRID needs **strain-specific
+reagents**: a lyophilized reference antigen and a strain-specific
+antiserum.
+
+- Strain-specific SRID reagents take **3 to 4 months to produce**.
+- Antibody production alone is a **6 to 8 week delay** in immunoassay and
+  therefore vaccine availability.
 - Regulatory laboratories need **two to three months** to calibrate and
   distribute the antisera and antigen standards.
-- Because of antigenic drift, **new reagents must be produced every year**.
+- Because of antigenic drift, **new reagents are required every year**.
 
 This path has failed in practice. For H1N1pdm09, the HA was particularly
-sensitive to bromelain digestion, which delayed production of the antiserum
-serving as an SRID reference reagent and **contributed to a delay in the
-release of an appropriate pandemic vaccine**.
+sensitive to bromelain digestion, delaying production of the antiserum
+used as an SRID reference reagent, which **contributed to a delay in
+releasing an appropriate pandemic vaccine**.
 
-SRID has other known limitations: narrow dynamic range, low throughput,
-variable limit of quantitation, and incompatibility with some adjuvants.
-Replacements under active development include monoclonal-antibody SRID,
-mAb-capture ELISA, VaxArray (reported at 24 times faster — 2 hours versus
-48), isotope dilution mass spectrometry, and antibody-independent surface
-plasmon resonance.
+SRID's other limitations — narrow dynamic range, low throughput, variable
+limit of quantitation, incompatibility with some adjuvants — have driven
+replacement efforts: monoclonal-antibody SRID, mAb-capture ELISA,
+VaxArray (reported 24 times faster, 2 hours versus 48), isotope dilution
+mass spectrometry, and antibody-independent surface plasmon resonance.
 
-**Consequence for this project.** Even a perfect forecast delivered later
-does not automatically shorten the cycle, because reagent production is
-strain-specific and partly serial. Any claim that a shorter horizon is
-achievable must account for this path, not just for bulk manufacture.
+---
 
-## Recombinant and mRNA: they need the sequence
+## 3. The regulatory path
 
-Here the original project framing is substantially correct.
+Also not a prediction problem, also on the calendar.
 
-Reverse genetics can deliver a CVV for manufacturing **within two weeks,
-starting from HA and NA sequences**, against 3 to 6 weeks for producing a
-high-growth virus for egg-based production, and roughly 6 months overall.
-mRNA goes further and bypasses the virus entirely: targeted mRNAs can be
-designed and manufactured rapidly, obviating the need to grow large
-quantities of influenza virus in eggs or cell culture.
+- **FDA convenes VRBPAC** to recommend strains for US-licensed vaccines,
+  based on the WHO consultation.
+- The annual strain change requires a **prior approval manufacturing
+  supplement to the existing biologics license application** — the "strain
+  change supplement" — filed under 21 CFR 601.2.
+- **No additional clinical data specific to the new strains is required**
+  for inactivated vaccines. This is what makes an annual update feasible
+  at all.
+- The supplement **must be approved before the vaccine can be released to
+  market**.
+- **CBER lot release** is separate: manufacturers submit protocols with
+  results of all applicable tests and **may not distribute any lot until
+  they receive notification of release from the CBER Director**.
+- Production typically **starts in parallel with supplement review**;
+  formulated bulks go to CBER for release, and vaccine is distributed only
+  after both supplement approval and lot release.
 
-The FDA approved Moderna's mRNA-1010 on 2026-08-05 for adults 50 and
-older. The platform's stated advantages are rapid manufacture, more timely
-strain selection, and avoidance of the egg-adaptive mutations that
-compromise egg-based effectiveness for H3N2.
+Note the parallelism: manufacturers commit to production before regulatory
+approval. The commitment point, not the approval point, is when a strain
+choice becomes irreversible.
 
-**This is the reframing that matters.** For egg-based manufacture,
-"predict the sequence" is the wrong output, because the deliverable is a
-growable physical virus. For mRNA, the antigen is specified digitally, and
-a predicted HA sequence is much closer to a usable input. The original idea
-was not wrong so much as **early** — it was aimed at a platform that did
-not exist in approved form until this year.
+---
 
-### Caveats before getting excited
+## 4. Recombinant: the sequence is enough, and the timeline changes
 
-1. **mRNA shortens manufacture, not distribution and administration.**
-   Modeling of delayed strain selection treats this as a real tradeoff:
-   later selection improves match but compresses availability.
-2. **A predicted sequence still has to be a real virus somewhere.**
-   Clinical and regulatory practice is built on characterized reference
-   viruses. Whether a purely computational antigen can enter the WHO
-   recommendation process is a regulatory question this note does not
-   answer.
-3. **Potency testing for mRNA products** does not use SRID in the same way,
-   but what replaces it, and whether the reagent path still gates release
-   timing, is an open question for this project. **Unresolved.**
-4. **The biosecurity boundary still applies.** A predicted sequence that
-   is a ranked existing clade consensus is a different artifact from a
-   generated novel antigen optimized for escape. See PLAN.md.
+Flublok uses **baculovirus vector technology** (*Autographa californica*
+nuclear polyhedrosis virus) in a continuous insect cell line, expresSF+,
+derived from Sf9 cells of the fall armyworm *Spodoptera frugiperda*, grown
+in serum-free chemically defined medium. HA is extracted with Triton X-100
+and purified by column chromatography.
 
-## Summary timeline, egg-based northern hemisphere season
+Timelines:
 
-| Stage | Timing |
-|---|---|
-| WHO recommendation | February (week 1) |
-| CVV reassortment, validation, antigenic analysis | several weeks |
-| CVV shipped to manufacturers | ~5 weeks for zoonotic strains |
-| SRID reagents produced and distributed | 3-4 months, partly parallel |
-| First vaccine release | weeks 22-26 |
+- Cloning, expression and manufacture can be accomplished in **typically
+  less than 2 months**.
+- **Cloning, expression and production of working virus banks within two
+  months**, against production of a new virus reassortant and seed for
+  inactivated vaccine.
+- Scale-up has been described as **as short as 38 days** under cGMP.
+- An insect pupae variant generates vaccine quantities in **6 to 8 weeks**.
 
-## Open questions this raises
+**The decisive operational point:** multiple candidate baculovirus working
+virus banks **can be produced before strain selection**, in which case
+monovalent bulk manufacturing could begin **within two weeks after strain
+selection**.
 
-- Does growability belong in the Layer 5 objective function rather than as
-  a downstream filter? What fraction of antigenically ideal candidates fail
-  on yield? If meaningful, a forecast that ignores yield is ranking
-  candidates that cannot be made.
-- What gates release timing for mRNA products, and does it leave the
-  horizon reduction intact?
-- Is the achievable mRNA-era horizon 6 months, 3 months, or something in
-  between once regulatory and distribution constraints are included? This
-  is the quantitative question behind candidate 3 in QUESTIONS.md.
+That inverts the problem. If banks for several candidate clades can be
+built in advance, the manufacturer does not need a single confident
+prediction — it needs a **ranked shortlist**, and it can hedge across it.
+A probabilistic forecast is a better fit for that than for a single pick.
+
+Recombinant HA also **avoids egg-adaptation mutations** entirely, removing
+the failure mode that cost the 2012-13 season.
+
+Caveat from the same literature: an upstream advantage **may not reduce
+overall time to deployable product if the later stages — testing,
+scale-up, licensure — are not streamlined**.
+
+---
+
+## 5. mRNA: the sequence, with a lighter regulatory path
+
+The FDA approved Moderna's mRNA-1010, trade name MFLUSIVA, on 2026-08-05.
+Targeted mRNAs can be designed and manufactured rapidly, obviating the
+need to grow influenza virus in eggs or cell culture.
+
+The notable structural detail is regulatory rather than biological:
+**MFLUSIVA's annual strain updates are filed under an approved
+comparability protocol** — `VV-QUAL-036184, v1.0 for Introduction of
+Annual Seasonal Influenza Strain(s)` — reported as a prior approval
+supplement confirming the change meets the pre-agreed protocol, rather
+than assembled fresh each year. CBER lot release still applies, and no lot
+may be distributed before notification of release.
+
+A pre-agreed update protocol plus no virus to grow plus no egg adaptation
+is the combination that makes a shorter horizon plausible. It does not by
+itself make it real.
+
+---
+
+## 6. What this means for the project
+
+**The original framing was aimed at the wrong platform, and it is now
+aimed at the right one.** For egg-based manufacture, "predict the
+sequence" cannot work: the deliverable is a growable physical virus whose
+yield is unpredictable from sequence and whose antigenic fidelity can be
+destroyed by the very mutations that raise yield. For recombinant and
+mRNA, the antigen is specified digitally and a predicted HA sequence is
+close to a usable input.
+
+Three consequences for scope:
+
+1. **Output a ranked shortlist with probabilities, not a point
+   prediction.** Recombinant manufacturers can build candidate working
+   virus banks before strain selection. Hedging across a ranked set is
+   operationally available in a way it is not for eggs.
+2. **If the project stays on the egg-based side, predict the construct,
+   not the clade.** Egg-adaptation pathway prediction addresses a
+   documented, quantified cause of reduced H3N2 effectiveness, has
+   thousands of passage-pair labels rather than 45 season outcomes, and
+   sits at a decision point the manufacturer controls. See section 8 of
+   WORKING_PAPER.md.
+3. **Any claim about a shortened horizon must account for the reagent and
+   regulatory paths, not just bulk manufacture.** SRID reagents are
+   strain-specific and take 3 to 4 months; the strain change supplement
+   must be approved before release; CBER release is a separate gate. A
+   forecast delivered later does not automatically shorten the cycle.
+
+## 7. Open questions
+
+- What gates release timing for mRNA products specifically? SRID is built
+  for protein antigens; what replaces it for mRNA, and does the
+  replacement still require strain-specific reagents on a months-long
+  timeline? **Unresolved — this is the single most load-bearing open
+  question for the horizon argument.**
+- What fraction of antigenically acceptable CVV candidates fail on yield?
+  If meaningful, growability belongs in the objective function rather than
+  as a downstream filter.
+- How many candidate baculovirus working virus banks do recombinant
+  manufacturers actually build pre-selection? That number sets how long a
+  useful ranked shortlist should be.
+- Is the achievable mRNA-era horizon 6 months, 3 months, or something
+  between, once regulatory and distribution constraints are included?
 
 ## Sources
 
-- WHO TRS 1016 Annex 3, recommendations for influenza vaccine production
-  and control (candidate vaccine viruses, reassortment, PR8 backbone)
+- WHO TRS 1016 Annex 3 and TRS 977 Annex 4, influenza vaccine production
+  and control; candidate vaccine viruses, reassortment, egg sourcing
 - Understanding the implications of delaying seasonal influenza vaccine
   recommendations: an industry perspective. *Vaccines* 13(9):891 (2025)
-- Chen L-M, et al. Biosafety risk assessment for production of candidate
-  vaccine viruses. *Influenza Other Respir Viruses* (2020)
-- Development of high-growth influenza H7N9 prepandemic candidate vaccine
-  viruses in suspension MDCK cells. *J Biomed Sci* (2020), PMC7115086
-- Segment 2 from influenza A(H1N1)pdm09 viruses confers temperature
-  sensitive HA yield on CVV growth in eggs. bioRxiv 541235
-- Accelerated mass production of influenza virus seed stocks in HEK-293
-  suspension cell cultures by reverse genetics. *Vaccine* (2017)
-- An ELISA-based assay for determining haemagglutinin potency.
-  *Front Immunol* 14:1147028 (2023), PMC10073703
-- VaxArray potency assay for rapid assessment of "pandemic" influenza
-  vaccines. *npj Vaccines* (2018)
-- The CombE-IDMS alternate potency method for H5N1 and H5N8 cell-based
-  vaccines. PMC10747648
-- Antibody-independent surface plasmon resonance assays for influenza
-  vaccine quality control (2024)
-- Are we finally getting on top of influenza? *Microbiology Australia*
-  47(4) (2026)
+- Fulvini AA, et al. Gene constellation of influenza A virus reassortants
+  with high growth phenotype. *PLoS ONE* 6(6):e20823 (2011)
+- Ramanunninair M, et al. Molecular signature of high yield (growth)
+  influenza A virus reassortants. *PLoS ONE* 8(6):e65955 (2013)
+- Identification of influenza A/PR/8/34 donor viruses imparting high
+  hemagglutinin yields to candidate vaccine viruses in eggs. PMC4465931
+- Cell culture-derived flu vaccine: present and future. PMC6149758
+- The present and future of flu vaccine production technologies. Healio
+  (2021)
+- Merck, Viral vaccine bioprocessing handbook (eggs per dose, allantoic
+  harvest, inactivation)
+- Influenza vaccine manufacturing: effect of inactivation, splitting and
+  site of manufacturing (process comparison)
+- Flublok Summary Basis for Regulatory Action and FDA submission documents
+  (baculovirus, expresSF+, 45 µg HA, pre-selection working virus banks)
+- Technology transfer and scale-up of the Flublok recombinant HA
+  manufacturing process
+- FDA, Summary Basis for Regulatory Action, MFLUSIVA, 2026-08-05;
+  BL 125869/0 approval letter
+- Gruber MF, FDA's role in pandemic influenza preparedness, BARDA Industry
+  Day (VRBPAC, strain change supplement, CBER as ERL)
+- Novel influenza vaccines: from R&D challenges to regulatory responses.
+  PMC10610648
+- Development and regulation of novel influenza virus vaccines. PMC6027304
+- SRID potency reagent timelines: *Front Immunol* 14:1147028 (2023);
+  *npj Vaccines* (2018); PMC10747648
+- Skowronski DM, et al. Low 2012-13 influenza VE associated with mutation
+  in the egg-adapted H3N2 vaccine strain. PMC3965421

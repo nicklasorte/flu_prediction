@@ -1,6 +1,6 @@
 # Forecasting seasonal influenza evolution for vaccine strain selection: a feasibility assessment
 
-**Working paper, draft 0.1 — 2026-12-13**
+**Working paper, draft 0.2 — 2026-12-13**
 
 Personal research. Public and open-source material only. Unaffiliated with
 and not representing any employer. No non-public data was used.
@@ -21,11 +21,16 @@ model's accuracy: a mean sequence submission lag of 98 days and a 12-month
 forecast horizon. It documents that the most promising remaining idea
 identified during this assessment, lag-aware nowcasting of clade
 frequencies, is already implemented as released software for SARS-CoV-2
-and so reduces to a port. It identifies and resolves an inverted figure in
-the abstract of a key reference. The conclusion is that the realistic
-contributions available are a rigorous independent benchmark, a tail-risk
-reframing of the evaluation objective, or a negative result on nowcast
-correction — not a better forecaster.
+and so reduces to a port — and that the correction already exists, unused,
+inside Nextstrain's own `evofr` library, never wired into the influenza
+pipeline the same group runs. It identifies and resolves two errors in a
+key reference. It reviews the documented failure history, which shows that
+the reliable gains have come from manufacturing and platform engineering
+rather than from prediction, and that the field's most expensive failure
+passed every immunogenicity proxy before missing its clinical endpoint.
+The conclusion is that the realistic contributions available are a rigorous
+independent benchmark, a tail-risk reframing of the evaluation objective,
+or a negative result on nowcast correction — not a better forecaster.
 
 ---
 
@@ -227,6 +232,20 @@ without its dispersion. With SD 112 and improvement at only 61% of
 timepoints, the intervention is beneficial on average and unreliable
 per season. Any brief citing this result and omitting that is misleading.
 
+### 3.5 A second error in the same reference
+
+The paper reports its realistic-lag gamma as shape 1.76, scale 53.18,
+**location 3.98**, with a stated mean of **93.76 days** — against an
+observed 2019 mean lag of 98 days. Working it through: 1.76 x 53.18 =
+93.60, plus the 3.98 location shift = **97.58**, matching the empirical
+figure almost exactly. The quoted mean omits the location shift. The same
+slip appears in both the medRxiv v2 PDF and the PMC version, so it is an
+authoring error, not a version conflict. The "ideal" mean of 31.25 days is
+likewise location-free (0.59 x 53.18 ~ 31.38).
+
+Practical consequence: any reuse of these gamma parameters should include
+the location shift and expect a mean near 98 days, not 94.
+
 ---
 
 ## 4. Algorithm design
@@ -332,6 +351,46 @@ producing "a false decline in the most recent weeks," named right-
 truncation bias. Demonstration data is SARS-CoV-2; influenza is not
 mentioned.
 
+Provenance caveats matter. No peer-reviewed paper backs the package; the
+citation is a manual entry. Its only dataset is **simulated** — five
+regions, 26 weeks. The delay functions cite no statistical references. Its
+prose calls the data "right-censored" while the function documentation says
+"right-truncation," which are not the same correction. Treat it as a useful
+reference implementation, not a validated method.
+
+### 6.2.1 Nextstrain's own library already implements it, and nothing uses it
+
+This is the finding that settles the question, and it came from independent
+review rather than the first pass.
+
+**`evofr` contains an `MLRNowcast` / `MLR_nowcast_model`**
+(`evofr/models/mlr_nowcast.py`), first committed 2022-09-30 and still
+present at release 0.3.0 (2026-12-06). It is the exact mechanism: a
+discrete-time **hazard** model for submission delay (`LinearHazard`,
+`BetaHazard`, `LogitRWHazard`, `LogitSplineHazard`), a
+`discrete_hazard_to_pmf_cdf()` converting hazard to delay pmf and cdf via
+the survival function, an `estimate_delay()` fitting it multinomially to
+delay-stratified counts, and a model body that corrects recent frequencies
+by the probability that collected sequences have been submitted by the
+observation date. The correction sits **inside the MLR likelihood**, not
+applied afterward. The docstring describes it as MLR "accounting for
+submission delay differences between variants."
+
+**It appears to be dead code.** A full-history clone grepped for
+`MLRNowcast|seq_counts_delay` returns only that one file: no tests, no
+example notebook, no other caller. The documentation site lists it as an
+`automodule` stub with no narrative text. No published paper describes it.
+
+Decisively, **`nextstrain/forecasts-flu` does not use it.** Grepped for
+`MLRNowcast|nowcast|delay|truncat|submission`, that repository matches
+nothing, and its `config/defaults.yaml` sets `min_date: "6M"`,
+`max_date: "0D"` — recent data is used up to the present with no truncation
+handling. `forecasts-ncov` matches only hub-submission plumbing and
+renewal-model infection-to-sampling delays, not this correction.
+
+The mechanism was built by the same group that operates the influenza
+forecasting pipeline, four years ago, and has never been connected to it.
+
 The **US SARS-CoV-2 Variant Nowcast Hub** has solicited weekly
 probabilistic nowcasts of latent clade proportions for the 50 states,
 Puerto Rico, and DC since October 2024, at daily resolution across the
@@ -361,6 +420,16 @@ accuracy but decreased the uncertainty in current clade frequencies by
 correction: "Current and future frequency estimates should be presented
 with corresponding uncertainty intervals."
 
+**What the influenza paper actually did.** Lag was **simulated, not
+corrected**. Each sequence received a synthetic submission date equal to
+its collection date plus a draw from the fitted gamma, and lagged
+timepoints were built from sequences whose synthetic submission dates
+preceded the timepoint — so recent sequences were **dropped, not modeled as
+censored**. The paper names the unbuilt remedy, calling multinomial count
+models "one simple immediate strategy," and works around the problem by
+starting forecasts one month before the current date. Its code uses Augur,
+MAFFT, IQ-TREE, TreeTime and SANTA-SIM — no `evofr`, no `MLRNowcast`.
+
 **Adjacent theory, no remedy.** Valaška and Boďová show type-specific
 observation delays can bias the logit slope used to estimate selective
 advantage; in nonlinear SIR-type models with time-dependent growth, delays
@@ -372,26 +441,266 @@ principle remove the bias, and does not implement one.
 
 ### 6.3 What survives
 
-Not "invent lag-aware nowcasting." The surviving version is narrower:
+Not "invent lag-aware nowcasting." The mechanism is claimed and
+implemented twice. What survives is flu-specific, decision-point-specific
+validation:
 
-1. **Port the correction to seasonal influenza clades.** `survinger`-style
-   delay modeling applied to GISAID EpiFlu A/H3N2 clade counts, where the
-   mean lag is 98 days rather than the 1 to 4 weeks the package assumes. A
-   3-month lag against a 12-month horizon is a different regime; whether
-   the correction helps there is an open empirical question.
-2. **Test whether correction beats truncation.** Operational practice drops
-   recent data. Nobody appears to have shown which is better for
-   influenza. Clean, small, falsifiable.
-3. **Test whether a better initial condition improves the 12-month
-   forecast at all.** The existing evidence predicts it will not, since lag
-   reduction barely moved forecast accuracy. A well-run confirmation is a
-   genuine negative result and would close the question.
+1. **Wire `MLRNowcast` into the influenza pipeline.** The code exists, in
+   the operating group's own library, unused. The work is not writing the
+   method; it is fitting an influenza-specific delay distribution and
+   showing whether the correction survives there.
+2. **Does it remain identifiable at a 90-day median lag?** Both existing
+   implementations target 1-to-4-week delays. At the February and September
+   decision dates the most recent two to three months are effectively
+   near-zero-reported — a materially harder regime than a 31-day nowcast
+   window. **This is the crux**, and nobody has tested it.
+3. **Delay is probably clade-differential, and that is untested.**
+   `MLRNowcast` assumes a variant-specific but time-constant hazard. For
+   influenza, lag is structured by submitting country and laboratory,
+   subtype and season, and clade-geography confounding is the whole problem
+   — which is why the pipelines subsample. Whether differential-delay
+   correction fixes that bias or amplifies it is unanswered.
+4. **Does correction beat truncation?** Operational practice drops recent
+   data. Nobody has shown which is better for influenza. Clean, small,
+   falsifiable.
+5. **Does a better initial condition improve the 12-month forecast at
+   all?** The existing evidence predicts it will not. A well-run
+   confirmation is a genuine negative result and would close the question.
+6. **Interaction with phylogenetic clade assignment.** Both corrections
+   operate on count tables. Influenza clade frequencies come from Nextclade
+   assignment plus MLR, and in the phylogenetic pipelines lag changes the
+   tree itself, not just the counts. Correction layered on lag-distorted
+   clade assignment is unaddressed.
 
-Framing 3 is the honest one.
+Item 2 is the real question; item 5 is the honest framing.
 
 ---
 
-## 7. Biosecurity boundary
+## 7. Obstacles and documented failures
+
+Detailed in OBSTACLES.md. Summarized here because the failure history
+constrains what this project should attempt.
+
+### 7.1 Restating the diagnosis
+
+"Influenza mutates too fast for a good vaccine" is close but imprecise, and
+the imprecision points at the wrong remedy. H3N2 fixes 3 to 4 amino acid
+substitutions per year in HA. The binding problem is that **the decision
+loop is slower than the drift**: at a 12-month horizon the predicted
+population sits a mean 6.78 amino acids from the realized one, at 3 months
+3.85. The virus did not change speed; the chase got shorter.
+
+Three refinements:
+
+- **It is mostly one subtype.** Mean vaccine effectiveness from 2004 to
+  2015 was 33% for H3N2 against 61% for H1N1pdm and 54% for influenza B.
+- **Genetic drift does not map one-to-one onto vaccine failure.** Subclade
+  K is antigenically advanced with reduced HI reactivity, yet the
+  2025-2026 vaccine still elicited antibodies in many individuals that
+  efficiently recognized these viruses, post-vaccination neutralizing
+  titers were reduced only 1.62-fold relative to the vaccine virus, and
+  England's test-negative estimates found vaccination remained effective
+  against clinical disease. A distance-driven model would have called a
+  disaster.
+- **Part of the loss is manufacturing, not evolution.** Section 7.2.
+
+The accurate version: a 12-month commitment is made against a moving
+target, for one fast-drifting subtype, using a production process that can
+itself alter the antigen. Only the first clause is a prediction problem.
+
+### 7.2 The five obstacles
+
+1. **Lead time.** Section 3. The dominant constraint, and the only one with
+   an approved structural fix.
+2. **Antigenic phenotype is not readable from sequence.** HI and focus
+   reduction assays are the gold standard and are laborious and
+   low-throughput compared with sequencing. The data that most improves
+   forecasts arrives slowest, in the smallest quantity, and requires the
+   physical isolate.
+3. **Sample size for the forecast target.** About 45 outcomes. Section 4.
+4. **Late-emerging clades.** Subclade K rose after the strain was locked.
+   No frequency extrapolation catches a clade negligible at the decision
+   date. This is the shape of the problem, not a tuning failure.
+5. **Manufacturing alters the antigen.** Section 7.3.
+
+### 7.3 Egg adaptation
+
+Growing H3N2 in eggs selects for egg-adaptive HA mutations, some of which
+alter antigenicity. **L194P**, common in egg-passaged H3N2 seed strains,
+decreases binding and neutralization by a receptor-binding-site-targeted
+broadly neutralizing antibody by three orders of magnitude and
+significantly changes HA antigenicity as measured by human serum antibody
+binding. The paper characterizing it is titled "A structural explanation
+for the low effectiveness of the seasonal influenza H3N2 vaccine."
+
+**G186V**, the other common egg-adaptive mutation, has minimal antigenic
+effect. The two are strongly incompatible — the double mutant is highly
+deleterious and disrupts the receptor-binding site — so they represent
+mutually exclusive adaptation pathways. Which pathway a strain takes is
+strain-dependent and shifts as H3N2 evolves: L194P is incompatible with
+T160 and N190, both prevalent in recent strains.
+
+This is predictable structure, with abundant labels, at a decision point
+manufacturers actually own. See Section 8.
+
+### 7.4 Documented failures
+
+**The 2014-2015 season, the reference case for mismatch.** The H3N2
+component was A/Texas/50/2012, clade 3C.1, selected February 2014.
+Circulating viruses were predominantly clade 3C.2a carrying F159Y (a
+cluster-transition position) and K160T (a predicted gain of glycosylation).
+Canada reported VE against A(H3N2) of **-17%** (95% CI -50% to 9%); US
+overall VE across all influenza viruses was **19%** (95% CI 7% to 29%), and
+**1%** (95% CI -14% to 14%) against illness caused by drifted 3C.2a
+viruses, which comprised 1,134 of 1,397 characterized viruses. A household
+cohort found no effectiveness against drifted A(H3N2) and separately
+flagged limited antibody response following vaccination even allowing for
+mismatch.
+
+A detail that should worry anyone building an assay-dependent pipeline:
+during 2014-2015, changes in the properties of many A(H3N2) viruses
+resulted in **insufficient hemagglutination activity for characterization
+by HI at all**. The measurement instrument partially failed at the moment
+it was most needed.
+
+Australia 2015 repeated the pattern against a different vaccine clade:
+mostly 3C.2a circulating against a 3C.3a component, with lower A(H3)
+effectiveness attributed to clade mismatch.
+
+**BiondVax M-001, the attempt to stop predicting.** A recombinant protein
+of three repetitions of nine conserved linear epitopes from hemagglutinin,
+nucleoprotein and matrix 1, produced in *E. coli*. Fifteen years, eight
+clinical trials, encouraging preclinical results including protection from
+lethal H5N1 challenge in mice, and phase 2 cellular responses. The pivotal
+phase 3 (NCT03450915) ran from August 2018, enrolled 12,463 participants
+across seven countries over two seasons in adults 50 and older, and
+completed 2020-10-23. It showed **no statistically significant difference
+between vaccine and placebo** in reduction of flu illness and severity,
+failing both primary and secondary efficacy endpoints. The safety endpoint
+was met. The share price fell about 86 to 89%; a manufacturing facility was
+already under construction. Vaccitech's flu vaccine had failed phase 2 in
+January of the same year.
+
+**The lesson that matters most here.** M-001 passed every immunogenicity
+proxy and failed the clinical endpoint. Anything this project validates on
+a proxy — HI titer, antigenic distance, clade match — inherits that gap.
+
+---
+
+## 8. What manufacturers need, and where an algorithm would actually help
+
+The preceding sections assess the forecasting problem as the literature
+frames it: predict the clade, pick the strain. That is the WHO's problem.
+It is not the manufacturer's problem, and the manufacturer's problem is
+both less crowded and better suited to a predictive algorithm.
+
+### 8.1 What actually happens after the recommendation
+
+The WHO names a strain. The manufacturer cannot grow that strain usefully:
+human influenza isolates generally grow poorly in embryonated chicken eggs.
+So a candidate vaccine virus (CVV) must be constructed, by classical
+reassortment or reverse genetics — co-infecting with a high-yielding donor,
+conventionally A/Puerto Rico/8/1934 (PR8), selecting progeny that carry the
+vaccine strain's HA and NA with PR8 internal genes, and designating the
+highest-yielding of these as high growth reassortants.
+
+This matters because **manufactured vaccines must contain a defined amount
+of HA antigen**, so HA antigen yield is a hard constraint, not a
+preference. When yield falls short, production fails: one H7N9 candidate
+came in at only 45% of the total protein yield obtained under identical
+conditions from the A(H1N1)pdm09 reassortant X-181A, below the minimum
+requirement for manufacturing.
+
+### 8.2 The constraint that makes this a prediction problem
+
+**Yield and antigenic fidelity conflict, and candidates get rejected for
+it.** NYMC X-179 was a high-yield reassortant found on further analysis to
+carry an HA mutation that altered antigenicity relative to wild type, and
+was rejected as a vaccine virus. Separately, a Gly155Glu mutation
+associated with a significant fold increase in HA titer also came with
+altered antigenicity. Section 7.3's L194P is the same phenomenon at the
+passage stage rather than the reassortment stage.
+
+So the manufacturer faces a constrained search: find a construct that is
+simultaneously high-yielding and antigenically faithful, knowing the two
+objectives pull against each other, and discovering failures only after
+doing the wet work.
+
+Three further features make it algorithm-shaped:
+
+- **The search space is combinatorial.** No single PR8 internal gene set
+  outperformed the others across all candidates; a combination of a
+  specific PR8 backbone with individual HA/NA pairs improved HA yield and
+  therefore the speed of production. Backbone-by-antigen matching is
+  exactly the kind of pairing problem a model can rank.
+- **Assay titers are not sufficient.** Infectivity and HA assay titers in
+  allantoic fluids are informative but are **not definitive predictors of
+  antigen yield after the chemical inactivation and purification used in
+  production**. There is a genuine prediction gap that more measurement at
+  the current stage does not close.
+- **Molecular signatures already exist to build on.** The PR8-derived M
+  gene was invariant across all 23 high-yield reassortants in one analysis,
+  and egg-adaptation pathway preference is strain-dependent and governed by
+  identifiable epistasis (L194P incompatible with T160 and N190).
+
+### 8.3 Why this target beats clade forecasting for an outside analyst
+
+| | Clade forecasting | CVV yield and fidelity |
+|---|---|---|
+| Effective sample size | ~45 season-subtype outcomes | Decades of CVV and reassortant records, plus passaging experiments |
+| Competition | Two funded operational pipelines, WHO GISRS | Comparatively little published predictive modeling |
+| Horizon | 12 months, irreducible | Weeks, inside one production cycle |
+| Decision owner | WHO committee | The manufacturer |
+| Proxy risk | High — validated on antigenic distance | Lower — yield is the endpoint, measured directly |
+| Data accessibility | GISAID plus hard-to-get titers | GISAID passage-history metadata is public |
+
+The last row is the practical unlock. GISAID metadata records passage
+history, and Nextstrain's own tooling expects it in sequence headers. That
+means **pre- and post-egg-passage sequence pairs can be mined at scale**,
+giving a supervised dataset for "what will egg passage do to this HA, and
+will it break antigenicity" with labels numbering in the thousands rather
+than 45.
+
+### 8.4 Three candidate deliverables, in order of tractability
+
+1. **Egg-adaptation pathway classifier.** Input: a candidate HA sequence.
+   Output: predicted egg-adaptive substitution pathway, and a flag for
+   whether the predicted pathway is antigenically disruptive (L194P-like)
+   or benign (G186V-like). Trained on mined passage pairs plus the
+   published epistasis constraints. Directly actionable at seed-strain
+   selection, and there is a known mitigation: pre-existing G186V blocks
+   L194P, so a model that predicts the risk also points at the fix.
+2. **HA antigen yield regressor.** Input: HA and NA sequence plus backbone
+   identity. Output: predicted antigen yield after inactivation and
+   purification, not merely titer. Hardest part is assembling yield labels,
+   which are mostly in manufacturer and regulatory hands rather than
+   published.
+3. **Backbone-antigen pairing ranker.** Given a recommended strain, rank
+   PR8 backbone variants by expected yield. Narrowest, most useful, most
+   dependent on data that may not be public.
+
+Deliverable 1 is the recommended entry point. It needs no titer tables, no
+WHO Collaborating Centre access, and no 12-month forecast. It addresses a
+documented, quantified cause of reduced H3N2 effectiveness, at a decision
+point a manufacturer controls.
+
+### 8.5 Caveats
+
+The platform shift undercuts part of this. Recombinant and mRNA products
+bypass egg adaptation entirely, which is why platform-specific strain
+recommendations now exist. Deliverable 1's value therefore decays as
+egg-based production declines — though egg-based vaccines have been
+expected to remain the major global preventive measure for the foreseeable
+future, and the installed base is large.
+
+Deliverables 2 and 3 may be gated on proprietary data. Confirm availability
+before committing. And the cell-based variant of the problem is real but
+separate: egg-derived CVVs grow poorly when cultured directly in mammalian
+cells, raising cost and delaying supply.
+
+---
+
+## 9. Biosecurity boundary
 
 This work ranks variation that has already been observed. It does not
 generate novel hemagglutinin sequences and does not optimize sequences for
@@ -407,7 +716,7 @@ stop and seek institutional review first.
 
 ---
 
-## 8. Conclusions
+## 10. Conclusions
 
 1. The original framing is misdirected on target, data source, and novelty.
    Corrected framings are in Section 1.1.
@@ -420,49 +729,91 @@ stop and seek institutional review first.
    and improved only 61% of timepoints. It should never be quoted bare.
    The source abstract additionally contains an inverted figure
    (Section 3.4).
-5. Lag-aware nowcasting is claimed for SARS-CoV-2 and available as
-   software. For influenza it is an unexecuted port with a likely negative
-   result.
-6. The realistic contributions available to an independent analyst are a
-   rigorous independent benchmark of the existing pipelines on a common
-   protocol, a tail-risk reframing of the evaluation objective, or a
-   documented negative result on nowcast correction. Inventing a better
-   forecaster is not among them.
+5. Lag-aware nowcasting is claimed for SARS-CoV-2 and implemented twice,
+   including inside Nextstrain's own `evofr` as apparently dead code that
+   the group's influenza pipeline never calls. For influenza it is an
+   unexecuted port whose crux is whether the correction stays identifiable
+   at a 90-day median lag.
+6. The failure history favours engineering over prediction. The approved
+   wins are platform speed and avoiding egg adaptation. No forecasting
+   method has a comparable record of changing outcomes.
+7. Proxy validation is where projects die. BiondVax M-001 passed every
+   immunogenicity proxy across fifteen years and eight trials, then showed
+   no significant difference from placebo in a 12,463-participant phase 3.
+8. **The manufacturer's problem is a better target than the WHO's.**
+   Producing a candidate vaccine virus that is simultaneously high-yielding
+   and antigenically faithful is a documented, constrained search with
+   thousands of labels, a weeks-long horizon, little published predictive
+   modeling, and a decision owner who can act on the output. Clade
+   forecasting has ~45 labels, a 12-month horizon, and two funded
+   competitors.
 
-### 8.1 Recommendation
+### 10.1 Recommendation
 
-Proceed to a scoped Phase 0 and Phase 1 only — read the four key
-references, run the `nextstrain/seasonal-flu` example build, obtain GISAID
-access, and build a deposition-date-aware dataset with a hard cutoff
-filter. Decide at the end of Phase 1 whether a contribution exists.
-Treat the project as a reproduction exercise by default, and name it as
-one.
+**Change targets.** Rather than Phase 0 of the clade-forecasting plan,
+scope an egg-adaptation pathway classifier (Section 8.4, deliverable 1):
+given a candidate HA sequence, predict the egg-adaptive substitution
+pathway and flag whether it is antigenically disruptive. It needs no titer
+tables, no Collaborating Centre access and no long-horizon forecast; it
+addresses a quantified cause of reduced H3N2 effectiveness; and a positive
+result points at a known mitigation.
+
+First step is a feasibility probe, not a model: confirm that GISAID
+passage-history metadata yields enough matched pre- and post-passage HA
+sequence pairs to support supervised learning. If it does, the project has
+a real target. If it does not, fall back to the benchmark or tail-risk
+framings and name the work a reproduction exercise.
+
+Retain the clade-forecasting material as background. Do not build it.
 
 ---
 
-## 9. Open items
+## 11. Open items
 
 - Whether antigenic titer data can be assembled without WHO Collaborating
   Centre access. If not, the project is capped at the weaker method class.
 - Whether deposition date or release date better approximates availability.
-- Whether the `survinger` correction holds at a 98-day mean lag.
+- Whether the `survinger` or `MLRNowcast` correction stays identifiable at
+  a 98-day mean lag. The crux of Section 6.
+- **How many matched pre- and post-egg-passage HA sequence pairs GISAID
+  passage-history metadata actually yields.** This single number decides
+  whether Section 8.4's recommended deliverable is feasible.
+- Whether HA antigen yield labels exist outside manufacturer and regulatory
+  hands.
+- How fast egg-based production is declining, which sets the shelf life of
+  any egg-adaptation work.
 - The irreducible floor: even perfect post hoc fitness leaves substantial
   distance to the future at 12 months. Pinning it down tells you when to
   stop.
 
 Full list maintained in QUESTIONS.md.
 
-## 10. Method note
+## 12. Method note
 
 Claims in this paper are sourced from public literature retrieved by web
 search and direct fetch during a single working session. The numerical
 discrepancy in Section 3.4 was resolved against the PubMed Central full
 text. The absence claim in Section 6.2 rests on four registered search
 angles plus primary-source inspection of the named package vignette and hub
-paper; it is diagnosed, not proven. An independent review of Section 6 was
-commissioned and is not yet reconciled into this draft.
+paper; it is diagnosed, not proven.
 
-## 11. Sources
+An independent reviewer, given the question and the decision rule but not
+the first pass's reasoning, searched separately and reached the same
+verdict on both sub-questions of Section 6 while adding the
+`evofr.MLRNowcast` finding, the gamma-parameter discrepancy (Section 3.5),
+and the `survinger` provenance caveats. That review is reconciled into this
+draft. Its absence claims carry their own stated scope: "no submitted hub
+model fits a delay distribution" is a paper-level claim, since individual
+team repositories were not inspected, and `survinger`'s right-truncation
+handling is the package's own documented claim, read from documentation
+rather than source.
+
+Section 8 rests on the manufacturing literature cited below and has **not**
+been independently reviewed. Its central feasibility assumption — that
+GISAID passage-history metadata yields enough matched sequence pairs — is
+untested and is listed as the first open item.
+
+## 13. Sources
 
 - WHO, recommended composition of influenza virus vaccines, 2026-2027
   northern hemisphere season (2026-02-27)
@@ -494,4 +845,34 @@ commissioned and is not yet reconciled into this draft.
 - JAMA Network Open, 2025-2026 US influenza season surveillance study
 - Otto SP, Edgerton SV. Lengthy delays in H5N1 genome submissions to
   GISAID. *Nat Biotechnol* (2025)
-- `nextstrain/seasonal-flu`, `nextstrain/forecasts-flu`, `blab/flu-forecasting`
+- `nextstrain/seasonal-flu`, `nextstrain/forecasts-flu`, `blab/flu-forecasting`,
+  `blab/evofr` (`MLRNowcast`), `blab/flu-forecasting-delays`
+- Skowronski DM, et al. 2014-2015 Canadian VE and agent-host factors
+  (PMC4901864); CDC updated VE estimates, 2014-2015 season
+- Flannery B, et al. Enhanced genetic characterization of A(H3N2) and VE by
+  genetic group, 2014-2015 (PMC5812259)
+- Household Influenza Vaccine Effectiveness Study. *Clin Infect Dis* 65
+  (2017), PMC5850544
+- Wu NC, Zost SJ, et al. A structural explanation for the low effectiveness
+  of the seasonal influenza H3N2 vaccine. *PLoS Pathog* 13 (2017), e1006682
+- Preventing an antigenically disruptive mutation in egg-based H3N2
+  vaccines by mutational incompatibility (PMC6579542)
+- Egg-adaptive mutations of human influenza H3N2 are contingent on natural
+  evolution (PMC9536752)
+- BiondVax phase 3 topline results, 2020-10-23; ClinicalTrials.gov
+  NCT03450915
+- Ridenour C, et al. Development of influenza A(H7N9) candidate vaccine
+  viruses with improved hemagglutinin antigen yield in eggs (PMC4548996)
+- Identification of influenza A/PR/8/34 donor viruses imparting high
+  hemagglutinin yields to candidate vaccine viruses in eggs. *PLoS ONE*
+  (2015), 10.1371/journal.pone.0128982
+- Gene constellation of influenza A virus reassortants with high growth
+  phenotype prepared as seed candidates for vaccine production. *PLoS ONE*
+  (2011), 10.1371/journal.pone.0020823
+- Molecular signature of high yield (growth) influenza A virus reassortants
+  prepared as candidate vaccine seeds. *PLoS ONE* (2013),
+  10.1371/journal.pone.0065955
+- Identification of the properties of H5 influenza vaccine viruses with
+  high hemagglutinin yields (PMC9858889)
+- Development of high-growth influenza H7N9 prepandemic candidate vaccine
+  viruses in suspension MDCK cells (PMC7115086)

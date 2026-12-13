@@ -136,6 +136,13 @@ absolute clade error improvement:
   worse
 - Both together: **+54%**
 
+**Do not quote the +53% bare.** Its median is 49%, its **standard deviation
+is 112**, and only **19 of 31 timepoints improved** (0.61). The
+intervention is beneficial on average and unreliable per season. The same
+paper's abstract also contains an inverted figure. See section 3.4 of
+WORKING_PAPER.md for the full reconciliation of the 25%, 53%, and 1.1-amino-acid
+figures, which measure three different things.
+
 On optimal distance to the future, the vaccine intervention gained 1.1
 AAs, surveillance 0.27 AAs (about a quarter of the vaccine gain), and both
 together 1.28 AAs. A replication with denser sampling gave 0.93, 0.21, and

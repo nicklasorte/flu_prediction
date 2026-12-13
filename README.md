@@ -7,10 +7,17 @@ No code yet. Planning stage.
 
 ## Documents
 
+- **[WORKING_PAPER.md](WORKING_PAPER.md)** — the synthesis. Start here.
+
 - **[PLAN.md](PLAN.md)** — goal and non-goals, prior art survey, algorithm
   design, evaluation protocol, phases, and the biosecurity boundary.
 - **[TIMING.md](TIMING.md)** — how stale the sequence databases are and how
   far ahead the model must predict. Published figures with sources.
+- **[OBSTACLES.md](OBSTACLES.md)** — what actually blocks a good influenza
+  vaccine, and the documented failure history: the 2014-2015 mismatch, egg
+  adaptation, and the BiondVax universal-vaccine phase 3.
+- **[PRIOR_ART_NOWCASTING.md](PRIOR_ART_NOWCASTING.md)** — verification run
+  on the project's most promising candidate idea. Verdict: claimed.
 - **[QUESTIONS.md](QUESTIONS.md)** — open questions, candidate
   contributions ranked by value against required access, and ideas already
   ruled out.

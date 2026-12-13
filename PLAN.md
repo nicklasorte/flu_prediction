@@ -127,10 +127,14 @@ horizon beats improving the forecast.** A 3-month-ahead prediction is a far
 easier problem than a 9-month-ahead one. If the horizon shrinks, the value
 of a marginally better long-horizon model shrinks with it.
 
-Consider adding a scope question: how much does forecast skill improve per
-month of horizon reduction? That question is tractable, under-asked, and
-directly useful to policy. It also plays to a spectrum-policy analyst's
-strengths more than competing with genomics labs on model architecture.
+**Correction, 2026-12-13:** an earlier draft of this plan proposed
+"how much does forecast skill improve per month of horizon reduction" as
+the project's distinctive contribution. That study exists and reports the
+numbers. Roughly 1 amino acid of distance per 3 months of horizon, clade
+frequency error falling from 20% to 10% between 12 and 3 months, and
+shorter development beating better surveillance by a wide margin. See
+TIMING.md. What remains open is the mRNA-era re-run with real rather than
+simulated timelines.
 
 ## Data
 
@@ -166,10 +170,12 @@ unglamorous and it is the critical path.
 
 ### Metadata traps
 
-- **Collection date is not deposition date.** GenBank and GISAID records
-  appear weeks to months after collection. A backtest that filters on
-  collection date leaks future information and will look brilliant and be
-  worthless. Filter on deposition date.
+- **Collection date is not deposition date.** For A/H3N2 HA in GISAID
+  EpiFlu the mean lag is 98 days and the median 74 days; only 11% of
+  samples arrive within 4 weeks. A backtest that filters on collection
+  date leaks future information and will look brilliant and be worthless.
+  Filter on deposition date. Full figures and their consequences are in
+  TIMING.md.
 - **Clade nomenclature drifts.** J.2.4.1 became "subclade K." Re-clade all
   historical sequences with a pinned version of the clade definitions, or
   historical labels won't be comparable.
@@ -319,9 +325,9 @@ result is still publishable and still useful.
   to effectiveness and is under separate selection. Ignore reassortment
   across the other six segments in version 1 and document that as a known
   simplification.
-- **Which horizon?** Build for the real 9-month VCM horizon, then sweep the
-  horizon from 1 to 12 months to quantify skill decay. That sweep is
-  arguably the most useful output of the whole project.
+- **Which horizon?** Build for the real 12-month VCM-to-season horizon,
+  not 9 months, and assume roughly 3-month-stale data at the decision
+  point. See TIMING.md.
 
 ## Biosecurity boundary
 
@@ -382,19 +388,15 @@ until the scoreboard runs.
 **Phase 4: integration.** Layers 1, 2, and 4 combined, with the Layer 5
 decision rule.
 
-**Phase 5: the horizon sweep.** Quantify skill as a function of lead time.
-Write up, negative result included.
+**Phase 5: the chosen contribution.** Whichever candidate survives Phase 0.
+Write up, negative result included. Do not default to a horizon sweep; that
+is taken.
 
 ## Open questions
 
-- Can the titer data be assembled at all without WHO Collaborating Centre
-  access? If not, the project is capped at sequence-only methods, and the
-  literature says sequence-only underperforms.
-- Is there a defensible narrow contribution, or is this a reproduction
-  exercise? A reproduction exercise is a legitimate answer, but name it
-  as one.
-- How much time is actually available? Phases 0 through 2 are perhaps 100
-  hours. The full plan is a multi-year effort for a team.
+Maintained in QUESTIONS.md, with candidate contributions ranked by the
+ratio of plausible value to required access, and a list of ideas already
+ruled out.
 
 ## What this plan does not resolve
 

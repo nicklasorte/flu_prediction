@@ -49,9 +49,12 @@ and select a strain that is antigenically representative of them.
 
 ### 1.1 Three corrections to the initial framing
 
-**The target is not a sequence.** Strain selection outputs a real,
-growable candidate vaccine virus, not a computed sequence. A predicted
-sequence cannot be a WHO recommendation. The correct output is a
+**The target is not a sequence — for egg-based manufacture.** Strain
+selection outputs a real, growable candidate vaccine virus, not a computed
+sequence. A predicted sequence cannot be a WHO recommendation. This holds
+for the ~82% of US supply that is egg-based; for recombinant and mRNA
+products the antigen is specified digitally and a predicted sequence is
+much closer to a usable input. See Section 8. The correct output is a
 probability distribution over already-circulating clades, plus a ranking of
 candidate viruses by expected cross-protection.
 
@@ -713,6 +716,57 @@ before committing. And the cell-based variant of the problem is real but
 separate: egg-derived CVVs grow poorly when cultured directly in mammalian
 cells, raising cost and delaying supply.
 
+### 8.6 The production chain, and the three gates that are not prediction
+
+Detailed in MANUFACTURING.md. Three findings change the argument.
+
+**The dose is defined in micrograms of HA, so yield is dose count.** Each
+human dose contains **15 µg of HA per strain per 0.5 mL, as determined by
+SRID**; recombinant Flublok carries 45 µg of each HA. A low-yielding
+candidate vaccine virus is not a slower vaccine, it is fewer doses. The
+egg chain compounds this: **1 to 2 eggs per inactivated dose**, reported
+ranges of 0.7 to 3 per trivalent dose, roughly four per quadrivalent dose,
+and more than 100 million eggs for a US season, all from specific
+pathogen-free flocks that **can constitute up to 40% of vaccine cost** and
+which must be verified disease-free before a lot is released.
+
+**Three gates sit after the forecast and none is a prediction problem.**
+First, potency reagents: strain-specific, 3 to 4 months to produce, new
+ones every year because of drift. Second, the **strain change supplement**,
+a prior approval manufacturing supplement to the existing BLA filed under
+21 CFR 601.2, which must be approved before market release — feasible
+annually only because **no additional clinical data specific to the new
+strains is required** for inactivated vaccines. Third, **CBER lot
+release**, where no lot may be distributed until the manufacturer receives
+notification of release from the CBER Director. Production typically runs
+**in parallel with supplement review**, so the irreversible commitment
+happens before approval, not at it.
+
+Consequence: any claim that a shorter horizon is achievable must account
+for all three paths, not only bulk manufacture. A forecast delivered later
+does not automatically shorten the cycle.
+
+**The output should be a ranked shortlist, not a point prediction.** This
+is the most useful finding in this section. For recombinant manufacture,
+multiple candidate baculovirus working virus banks **can be produced
+before strain selection**, in which case monovalent bulk manufacturing can
+begin **within two weeks after strain selection**. A manufacturer that can
+pre-build banks for several candidate clades does not need one confident
+prediction; it needs a calibrated ranking it can hedge across. That fits a
+probabilistic model far better than single-strain selection does, and it
+argues for the evaluation protocol in Section 5 — proper scoring rules
+over a distribution — rather than against it.
+
+The caveat from the same literature: an upstream advantage **may not
+reduce overall time to deployable product if testing, scale-up and
+licensure are not streamlined**.
+
+For mRNA the regulatory path is lighter still: MFLUSIVA's annual strain
+updates are filed under an **approved comparability protocol**
+(`VV-QUAL-036184`) rather than assembled fresh each year. Whether the
+potency-reagent gate also lightens for mRNA is unresolved, and is the
+single most load-bearing open question for the horizon argument.
+
 ---
 
 ## 9. Biosecurity boundary
@@ -762,6 +816,16 @@ stop and seek institutional review first.
    modeling, and a decision owner who can act on the output. Clade
    forecasting has ~45 labels, a 12-month horizon, and two funded
    competitors.
+9. Yield is dose count, because the dose is specified in micrograms of HA.
+   Growability is an objective, not a downstream filter.
+10. Three gates follow any forecast and none is a prediction problem:
+    strain-specific potency reagents at 3 to 4 months, the strain change
+    supplement, and CBER lot release. Horizon claims must account for all
+    three.
+11. The right output shape is a calibrated ranked shortlist. Recombinant
+    manufacturers can pre-build candidate working virus banks before
+    strain selection and start bulk manufacture within two weeks after it,
+    so a distribution is operationally more useful than a single pick.
 
 ### 10.1 Recommendation
 

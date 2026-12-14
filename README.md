@@ -19,6 +19,9 @@ No code yet. Planning stage.
 - **[MANUFACTURING.md](MANUFACTURING.md)** — what vaccine manufacturers
   actually consume: candidate vaccine viruses, yield constraints, SRID
   potency reagents, and why mRNA changes the answer.
+- **[POTENCY_AND_RELEASE.md](POTENCY_AND_RELEASE.md)** — does the
+  strain-specific reagent gate survive the mRNA platform? Partly answered:
+  no, not automatically.
 - **[PRIOR_ART_NOWCASTING.md](PRIOR_ART_NOWCASTING.md)** — verification run
   on the project's most promising candidate idea. Verdict: claimed.
 - **[QUESTIONS.md](QUESTIONS.md)** — open questions, candidate

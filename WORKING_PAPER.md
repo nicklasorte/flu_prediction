@@ -764,8 +764,17 @@ licensure are not streamlined**.
 For mRNA the regulatory path is lighter still: MFLUSIVA's annual strain
 updates are filed under an **approved comparability protocol**
 (`VV-QUAL-036184`) rather than assembled fresh each year. Whether the
-potency-reagent gate also lightens for mRNA is unresolved, and is the
-single most load-bearing open question for the horizon argument.
+potency-reagent gate also lightens for mRNA was the single most
+load-bearing open question for the horizon argument; it is now partly
+answered in POTENCY_AND_RELEASE.md, and **the answer is unfavourable**.
+Potency testing for mRNA-LNP vaccines depends on strain-specific
+antibodies, because the standard readout measures protein expressed
+post-transfection. The platform removes virus growth from the critical
+path, not the antibody. Reagent-free alternatives exist — antibody-free
+isotope-dilution mass spectrometry, universal monoclonal antibodies — but
+whether MFLUSIVA uses one is not public: its release specification is
+redacted. Horizon claims therefore rest on three components, one of which
+is unknown.
 
 ---
 

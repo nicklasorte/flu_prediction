@@ -8,6 +8,9 @@ No code yet. Planning stage.
 ## Documents
 
 - **[WORKING_PAPER.md](WORKING_PAPER.md)** — the synthesis. Start here.
+- **[FINDINGS.md](FINDINGS.md)** — every finding with its evidence and
+  confidence level, including corrections to our own earlier conclusions
+  and the open questions ranked by impact.
 
 - **[PLAN.md](PLAN.md)** — goal and non-goals, prior art survey, algorithm
   design, evaluation protocol, phases, and the biosecurity boundary.

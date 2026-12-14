@@ -291,11 +291,20 @@ Three consequences for scope:
 
 ## 7. Open questions
 
-- What gates release timing for mRNA products specifically? SRID is built
-  for protein antigens; what replaces it for mRNA, and does the
-  replacement still require strain-specific reagents on a months-long
-  timeline? **Unresolved — this is the single most load-bearing open
-  question for the horizon argument.**
+- What gates release timing for mRNA products specifically? **Partly
+  answered, unfavourably.** mRNA potency uses in vitro expression /
+  cell-based assays rather than SRID, but potency testing for mRNA-LNP
+  vaccines "remains challenging due to complex cell-based mechanisms and
+  **dependence on strain-specific antibodies**." The dependency follows
+  from the readout: measuring expressed HA needs an antibody that
+  recognizes that HA. Antibody-free routes exist — LTD-IDMS (reference-
+  antigen-free and antibody-free), pSIM (pulsed SILAC mass spectrometry,
+  built to escape exactly this dependency), and group-specific universal
+  mAb ELISA — but whether any is in licensed use for an influenza mRNA
+  product is **unresolved**. MFLUSIVA's own release specification is
+  largely redacted in the FDA Summary Basis for Regulatory Action, which
+  names no potency assay and does not mention SRID. See FINDINGS.md
+  section E.
 - What fraction of antigenically acceptable CVV candidates fail on yield?
   If meaningful, growability belongs in the objective function rather than
   as a downstream filter.

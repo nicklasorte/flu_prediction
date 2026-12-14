@@ -7,7 +7,10 @@ No code yet. Planning stage.
 
 ## Documents
 
-- **[WORKING_PAPER.md](WORKING_PAPER.md)** — the synthesis. Start here.
+- **[FINDINGS.md](FINDINGS.md)** — the complete record of everything
+  established, including findings that did not make the paper, the errors
+  found in the source literature, and method notes.
+- **[WORKING_PAPER.md](WORKING_PAPER.md)** — the synthesis and argument.
 - **[FINDINGS.md](FINDINGS.md)** — every finding with its evidence and
   confidence level, including corrections to our own earlier conclusions
   and the open questions ranked by impact.

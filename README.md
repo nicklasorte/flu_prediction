@@ -30,6 +30,9 @@ No code yet. Planning stage.
   no, not automatically.
 - **[PRIOR_ART_NOWCASTING.md](PRIOR_ART_NOWCASTING.md)** — verification run
   on the project's most promising candidate idea. Verdict: claimed.
+- **[PROBE_EGG_LABELS.md](PROBE_EGG_LABELS.md)** — live NCBI probe testing
+  whether the top recommended contribution has usable training labels.
+  Verdict: paired design dead, case-control design viable.
 - **[QUESTIONS.md](QUESTIONS.md)** — open questions, candidate
   contributions ranked by value against required access, and ideas already
   ruled out.
